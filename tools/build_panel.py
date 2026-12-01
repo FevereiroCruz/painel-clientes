@@ -204,7 +204,8 @@ def build_client(cfg_client, work, out_root, now):
 def build_office(cfg, summaries, out_root, now):
     tpl = open(os.path.join(TOOLS, 'office_template.html')).read()
     av = open(os.path.join(TOOLS, 'avatar.b64')).read().strip()
-    data = {'atualizado': now.strftime('%d/%m/%Y, %Hh%M'), 'paineis': summaries}
+    # painéis montados fora da rotina (sem planilha de processos), registrados em cfg['paineisManuais']
+    data = {'atualizado': now.strftime('%d/%m/%Y, %Hh%M'), 'paineis': summaries + cfg.get('paineisManuais', [])}
     html = tpl.replace('__AV__', av).replace('__P__', encrypt_payload(data, cfg['master']))
     d = os.path.join(out_root, cfg['officeSlug']); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
