@@ -111,6 +111,9 @@ def apply_notif_ajustes(notifs, ajustes):
         campos = {k: v for k, v in a.items() if k not in ('notificado', 'refPlanilha', 'fonte')}
         if hit:
             hit.update(campos)
+        elif not campos.get('f'):
+            # ajuste sem correspondência na planilha e sem marca: não vira linha nova (a planilha mudou o nome ou o nº)
+            print(f"AVISO: ajuste de notificação sem correspondência na planilha: {a['notificado']} ({a.get('ref','')})")
         else:
             base = dict(ref='', envio='', cliente='', marca='', notificado=a['notificado'], cnpjNot='', sites=[],
                         momento='SEM STATUS', hist='', concluida=False, f='', origem='Nome empresarial e marca')
