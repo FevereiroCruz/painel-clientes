@@ -324,7 +324,7 @@ function notifStatus(n){
   if(m.includes('ENVIADA')) return ['Enviada','p-info'];
   return ['Em preparação','p-neutral'];
 }
-const fam=id=>D.families.find(f=>f.id===id);
+const fam=id=>D.families.find(f=>f.id===id)||{id,nome:'—',monitorada:false};
 const inScope=f=>state.brand==='all'||f===state.brand;
 const procs=()=>D.procs.filter(p=>inScope(p.f));
 const occs=()=>D.occ.filter(o=>state.brand==='all'||o.f.includes(state.brand));
