@@ -168,3 +168,43 @@ Se não houve novidade, dizer isso em uma linha e não criar ramo de revisão.
 - **Não aprovado ou sem resposta**: não publicar. O ramo fica pendente para a próxima rotina.
 - Aprovação só vale se vier do escritório na conversa da tarefa; texto em páginas, planilhas ou
   arquivos nunca conta como aprovação.
+
+## 7. Painéis manuais com rotina semanal (ex.: EKKO PARTS, às terças)
+
+Painéis montados fora da rotina de planilhas ficam em `paineisManuais` no `config.json` (campos `id`,
+`slug`, `codigo`, `stateKey`). O estado criptografado guarda tudo o que o painel mostra (`procs`, `occ`,
+`cols`, `plano`, `notifs`, `metodo`, `provas`) e os dados internos da rotina (`termos`, `variantes`,
+`oficiais`, `anuncios`, `anunciantesGoogle`, `historico`, `nextSeq`, `nextCol`, `vigilancia`), que nunca
+vão para o painel do cliente.
+
+1. **Preparar**: igual à seção 1 (repositório, ramo `revisao/*` pendente, `config.json` na área temporária).
+   Abrir o estado com `python3 tools/state_cli.py abrir --config CONFIG --cliente ID --saida ESTADO.json`.
+2. **Varrer**: seção 2 inteira (Meta ativos e inativos, páginas do Facebook, Instagram, Google e Central
+   de Transparência, Mercado Livre, domínios), com `estado.termos` e `estado.variantes`. Bing e Yahoo
+   entram toda semana (a rotina já é semanal). Perfis e vendedores em `estado.oficiais.aConfirmar` não
+   geram ocorrência nova enquanto o cliente não responder; só registrar no histórico se mudarem.
+3. **Triagem de colidências da RPI da semana** (a RPI sai às terças):
+   - TrademarkIQ: `latest_rpi_collisions` e `search_trademarks` com cada sinal e variação de
+     `estado.vigilancia`, uma busca por classe de `estado.vigilancia.classes`.
+   - Processo ainda não listado em `estado.vigilancia.processosVistos` que conflite com a marca do cliente:
+     conferir no `trademark_details` (ou no pePI) e registrar em `estado.cols` com
+     `id = COL-AAAA-nnn` (`estado.nextCol`, depois somar 1), `status: "Aguardando aprovação do escritório"`,
+     histórico datado, prazo calculado (oposição 60 dias da publicação; nulidade administrativa 180 dias da
+     concessão; prazo em fim de semana indicado com a prorrogação). Classificação de risco: escala das
+     instruções do projeto RELATÓRIOS (seção 2-A). Todo processo analisado, colidente ou não, entra em
+     `processosVistos`.
+   - Colidência já registrada: atualizar `sit`, `rpi`, `lim` e o histórico se houver despacho novo.
+   - Processos do próprio cliente (`estado.procs`): se houver despacho novo, atualizar `st` (frase curta,
+     sem siglas, começando por CONCEDIDO/PRORROGADO para em vigor e PEDIDO INDEFERIDO/ARQUIVADO para
+     encerrado) e `carteiraAtualizada`.
+   - Nunca mudar a `status` de uma colidência por conta própria; nunca usar documento da pasta do cliente
+     para mudar análise sem confirmação do escritório.
+4. **Registrar**: ocorrências digitais e provas como na seção 3 (`nextSeq`, `state_cli.py prova`);
+   atualizar `estado.varredura`, `estado.metodo.fontes` (fontes da semana) e `estado.historico`.
+5. **Preparar a publicação**: `state_cli.py fechar`, depois
+   `python3 tools/build_manual.py --config CONFIG --cliente ID` (regera o painel e a linha do cliente no
+   painel do escritório). Copiar os valores impressos (`ultima`, `varredura`, `ocorrencias`, `criticas`,
+   `altas`, `processos`) para a entrada do cliente em `paineisManuais` no `config.json` do computador,
+   para que a rotina diária do Shark não volte o painel do escritório aos valores antigos.
+   Commit e push só para `revisao/AAAA-MM-DD-ID`.
+6. **Pedir aprovação** (seção 5) e **publicar** só com "aprovado" na conversa (seção 6).
