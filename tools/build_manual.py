@@ -7,7 +7,7 @@ Uso:
 - O cliente vem de cfg['paineisManuais'] (id, slug, codigo, stateKey).
 - O estado (state/<id>.enc) guarda tudo o que o painel mostra (procs, occ, cols, plano, notifs, metodo,
   provas...) e também dados internos da rotina (termos, oficiais, anuncios, historico, nextSeq...).
-  Só as chaves de PUBLICAS vão para o painel do cliente; as internas ficam só no estado.
+  As chaves de INTERNAS ficam só no estado; todo o resto (inclusive abas extras, como valuation) vai para o painel.
 - O modelo visual é o próprio <slug>/index.html já publicado: só o bloco de dados é trocado.
 - Atualiza também, no painel do escritório, a linha deste cliente (data, ocorrências, riscos).
 - Imprime o resumo da linha atualizada; a rotina deve copiar os mesmos valores para o config.json.
@@ -20,8 +20,9 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 ROOT = bp.ROOT
-PUBLICAS = ['varredura', 'carteiraAtualizada', 'families', 'variantes', 'procs', 'occ', 'plano', 'notifs',
-            'cols', 'metodo', 'provas', 'atualizado']
+# dados internos da rotina: ficam só no estado, nunca vão para o painel do cliente
+INTERNAS = {'termos', 'oficiais', 'anuncios', 'anunciantesGoogle', 'historico', 'nextSeq', 'nextCol',
+            'vigilancia', 'ultimaBingYahoo', 'mlBase', 'famMap', 'cnpjMap', 'notifsAjustes'}
 PAYLOAD_RE = re.compile(r'(<script type="application/json" id="payload">).*?(</script>)', re.S)
 
 
@@ -43,7 +44,7 @@ def main():
     st = bp.load_state(os.path.join(ROOT, 'state', c['id'] + '.enc'), c['stateKey'])
     st['atualizado'] = now.strftime('%d/%m/%Y, %Hh%M')
     bp.save_state(os.path.join(ROOT, 'state', c['id'] + '.enc'), c['stateKey'], st)
-    data = {k: st[k] for k in PUBLICAS if k in st}
+    data = {k: v for k, v in st.items() if k not in INTERNAS}
     page = os.path.join(ROOT, c['slug'], 'index.html')
     html = open(page).read()
     payload = bp.encrypt_payload(data, c['codigo'])
