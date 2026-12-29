@@ -3,6 +3,7 @@
 
   python3 tools/state_cli.py abrir  --config CONFIG.json --cliente grupo-shark --saida estado.json
   python3 tools/state_cli.py fechar --config CONFIG.json --cliente grupo-shark --entrada estado.json
+  (também vale para painéis manuais, listados em paineisManuais no CONFIG, ex.: --cliente ekko-parts)
   python3 tools/state_cli.py prova  --entrada estado.json --img print.jpg --occ DIG-2026-010 --marca agrotrator \
         --legenda "..." --url "..." --quando "28/10/2026, 07h12"
 
@@ -16,7 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def client(cfg, cid):
-    return next(c for c in cfg['clients'] if c['id'] == cid)
+    # clientes da rotina com planilhas (cfg['clients']) ou painéis manuais (cfg['paineisManuais'])
+    return next(c for c in cfg['clients'] + cfg.get('paineisManuais', []) if c['id'] == cid)
 
 
 def main():
